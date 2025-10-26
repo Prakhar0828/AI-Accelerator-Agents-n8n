@@ -1,0 +1,203 @@
+{
+  "name": "RAG Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "*"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        -112
+      ],
+      "id": "d353257d-2378-434a-befe-3d5fd18b2a87",
+      "name": "Telegram Trigger",
+      "webhookId": "e5e195e8-c9b1-4cc4-bf5c-5eb0a65571ff",
+      "credentials": {
+        "telegramApi": {
+          "id": "JF6WGqJ9XzD3q3qn",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -112
+      ],
+      "id": "5012845b-8d8e-4e14-8d9e-9027e1f56be8",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "hispeed-policies-faq",
+          "mode": "list",
+          "cachedResultName": "hispeed-policies-faq"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        -112
+      ],
+      "id": "f70b246b-cd11-4fc8-9d24-d6a0b5bb1ad2",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "IrOXnLPO4Es3TvGV",
+          "name": "PineconeApi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "dimensions": 1024
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        96
+      ],
+      "id": "8117dee9-2776-44e0-9e02-94c94e80b3ad",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "IymqZch9WoWFpgO5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        96
+      ],
+      "id": "d0b283b7-2c98-406a-a6de-e07d6add9433",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        400,
+        304
+      ],
+      "id": "6dd4b183-771e-4e66-ae7d-70c3711c2292",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "content": "Default Data loader - chunking \n\nEmbedding model - embedding\n\n\npinecone - storing those vectors, and retreive them for our customer agent"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -208,
+        144
+      ],
+      "typeVersion": 1,
+      "id": "a59832fe-3735-4521-b5d2-392a9cdbec10",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c7928f3a-c33d-45b1-a36d-38a7b40e660b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9b0ccb5ac8bfef4e8e91da772354ccffbb2e2ead45e664ddbec0b5f8c4306b84"
+  },
+  "id": "jlRHKx46rLmWzoLD",
+  "tags": []
+}
